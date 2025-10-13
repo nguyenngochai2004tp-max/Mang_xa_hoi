@@ -146,6 +146,10 @@ body {
 }
 
 /* Post Styling */
+.create-post-card {
+    display: none; /* Hide by default */
+}
+
 .create-post-card, .post {
     background: #fff;
     border-radius: 8px;

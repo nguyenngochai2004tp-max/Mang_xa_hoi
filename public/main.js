@@ -10,6 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    // Show the create post form now that we know the user is logged in
+    const createPostCard = document.querySelector('.create-post-card');
+    if (createPostCard) {
+        createPostCard.style.display = 'block';
+    }
+
     // Hiển thị thông tin người dùng
     function displayUserInfo() {
         userPanel.innerHTML = `
