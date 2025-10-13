@@ -227,6 +227,86 @@ button:hover {
     margin-right: 10px;
 }
 
+.post-actions {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.like-btn {
+    background-color: #f0f2f5;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #65676b;
+    position: relative;
+}
+
+.like-btn.liked {
+    color: #0866ff; /* Hoặc màu của reaction đã chọn */
+}
+
+
+.reactions-panel {
+    display: none; /* Ẩn mặc định */
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    padding: 5px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+}
+
+.like-btn:hover .reactions-panel, .reactions-panel:hover {
+    display: flex; /* Hiện khi hover */
+}
+
+
+.reaction-icon {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.reaction-icon:hover {
+    transform: scale(1.2);
+}
+
+.reactions-summary {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9em;
+    color: #65676b;
+}
+
+.reactions-summary img {
+    width: 18px;
+    height: 18px;
+}
+
+.shared-post-container {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #f9f9f9;
+}
+
+.shared-post-container .post-header {
+    font-size: 0.9em;
+}
+
+
 .comment-content {
     background: rgba(255, 255, 255, 0.1);
     padding: 10px;
