@@ -12,14 +12,14 @@ const users = [
         username: 'user1',
         password: 'password1',
         displayName: 'Mitsuha Miyamizu',
-        avatar: 'https://i.pinimg.com/originals/9a/c3/3f/9ac33f7de4140a3e811f0c576c99c567.jpg'
+        avatar: 'https://i.pinimg.com/236x/64/20/fc/6420fceebd11e2663402a8d6b1404ed2.jpg'
     },
     {
         id: 2,
         username: 'user2',
         password: 'password2',
         displayName: 'Taki Tachibana',
-        avatar: 'https://i.pinimg.com/736x/2b/35/83/2b35836021d1552a45a33722247b952a.jpg'
+        avatar: 'https://i.pinimg.com/736x/46/a6/dd/46a6dd3f57ea129eafb6b6099767f3e5.jpg'
     }
 ];
 
@@ -28,7 +28,7 @@ const posts = [
         id: 1,
         userId: 2,
         content: 'Tìm kiếm một điều gì đó, một người nào đó... thật khó!',
-        imageUrl: 'https://staticg.sportskeeda.com/editor/2023/04/00732-16812232959891-1920.jpg',
+        imageUrl: 'https://cdn2.tuoitre.vn/zoom/700_438/471584752817336320/data/teen360/news/2019/07/24/56092/1563939301_bg_01_koj10595.jpg',
         comments: [
             { userId: 1, content: 'Cậu đang tìm ai vậy?' }
         ],
@@ -46,7 +46,7 @@ const posts = [
         id: 2,
         userId: 1,
         content: 'Khung cảnh hoàng hôn hôm nay thật đẹp. Ước gì có ai đó cùng ngắm nhìn.',
-        imageUrl: 'https://wallpapercave.com/wp/wp1819663.jpg',
+        imageUrl: 'https://kenh14cdn.com/2016/4-1479015124201.jpg',
         comments: [
             { userId: 2, content: 'Thật đẹp!' }
         ],

@@ -64,12 +64,12 @@ function renderPosts(posts, container, currentUser) {
                 <div class="like-btn">
                     <span>Thích</span>
                     <div class="reactions-panel">
-                        <img class="reaction-icon" data-reaction="like" src="https://i.imgur.com/2zQf2Qp.png" alt="Thích">
-                        <img class="reaction-icon" data-reaction="love" src="https://i.imgur.com/G4xOD10.png" alt="Yêu thích">
-                        <img class="reaction-icon" data-reaction="haha" src="https://i.imgur.com/P8s7x6I.png" alt="Haha">
-                        <img class="reaction-icon" data-reaction="wow" src="https://i.imgur.com/n2x49EY.png" alt="Wow">
-                        <img class="reaction-icon" data-reaction="sad" src="https://i.imgur.com/5zT0Z8N.png" alt="Buồn">
-                        <img class="reaction-icon" data-reaction="angry" src="https://i.imgur.com/1h1sJg8.png" alt="Phẫn nộ">
+                        <img class="reaction-icon" data-reaction="like" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca743d4a.jpg" alt="Thích">
+                        <img class="reaction-icon" data-reaction="love" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca7a1ca4.png" alt="Yêu thích">
+                        <img class="reaction-icon" data-reaction="haha" src=https://i.pinimg.com/736x/60/93/6e/60936edb3698429c00f830f4e35a0cbd.jpg" alt="Haha">
+                        <img class="reaction-icon" data-reaction="wow" src="https://png.pngtree.com/png-clipart/20190516/original/pngtree-facebook-wow-icon-png-image_3584866.jpg" alt="Wow">
+                        <img class="reaction-icon" data-reaction="sad" src="https://emojiisland.com/cdn/shop/products/Sad_Face_Emoji_large.png?v=1571606037" alt="Buồn">
+                        <img class="reaction-icon" data-reaction="angry" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fpngtree.com%2Ffree-png-vectors%2Fangry-icon&psig=AOvVaw3b2Ow1ax131fd3RAp-EGVT&ust=1760459991193000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCNiFvNXOoZADFQAAAAAdAAAAABAE" alt="Phẫn nộ">
                     </div>
                 </div>
                 <div class="reactions-summary"></div>
