@@ -54,10 +54,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Chạy các hàm khởi tạo
     displayUserInfo();
     fetchAndDisplayPosts();
-
     // --- Handle Create Post ---
     const createPostForm = document.getElementById('create-post-form');
-    createPostForm.addEventListener('submit', async (e) => {
+    if (createPostForm) {
+        createPostForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const content = document.getElementById('post-content').value;
         const imageUrl = document.getElementById('post-image-url').value;
