@@ -31,7 +31,16 @@ const posts = [
         imageUrl: 'https://staticg.sportskeeda.com/editor/2023/04/00732-16812232959891-1920.jpg',
         comments: [
             { userId: 1, content: 'Cậu đang tìm ai vậy?' }
-        ]
+        ],
+        reactions: {
+            like: 1,
+            love: 0,
+            haha: 0,
+            wow: 0,
+            sad: 1,
+            angry: 0,
+            users: { '1': 'like', '2': 'sad' } // Key is userId, value is reaction
+        }
     },
     {
         id: 2,
@@ -40,7 +49,16 @@ const posts = [
         imageUrl: 'https://wallpapercave.com/wp/wp1819663.jpg',
         comments: [
             { userId: 2, content: 'Thật đẹp!' }
-        ]
+        ],
+        reactions: {
+            like: 0,
+            love: 1,
+            haha: 0,
+            wow: 1,
+            sad: 0,
+            angry: 0,
+            users: { '2': 'love', '1': 'wow' }
+        }
     }
 ];
 
@@ -62,8 +80,11 @@ app.post('/api/login', (req, res) => {
 
 // Endpoint lấy danh sách bài đăng
 app.get('/api/posts', (req, res) => {
-    // Thêm thông tin người đăng vào mỗi bài post
-    const postsWithUserInfo = posts.map(post => {
+    // Sắp xếp bài đăng theo thứ tự mới nhất (giả lập ID lớn hơn là mới hơn)
+    const sortedPosts = [...posts].sort((a, b) => b.id - a.id);
+
+    // Thêm thông tin người đăng và thông tin bài gốc (nếu là share)
+    const postsWithFullInfo = sortedPosts.map(post => {
         const user = users.find(u => u.id === post.userId);
         const commentsWithUserInfo = post.comments.map(comment => {
             const commentUser = users.find(u => u.id === comment.userId);
@@ -73,14 +94,158 @@ app.get('/api/posts', (req, res) => {
                 avatar: commentUser ? commentUser.avatar : ''
             };
         });
+
+        let originalPostInfo = null;
+        if (post.originalPostId) {
+            const originalPost = posts.find(p => p.id === post.originalPostId);
+            if (originalPost) {
+                const originalPostUser = users.find(u => u.id === originalPost.userId);
+                originalPostInfo = {
+                    ...originalPost,
+                    displayName: originalPostUser ? originalPostUser.displayName : 'Người dùng không xác định',
+                    avatar: originalPostUser ? originalPostUser.avatar : ''
+                };
+            }
+        }
+
         return {
             ...post,
             displayName: user ? user.displayName : 'Người dùng không xác định',
             avatar: user ? user.avatar : '',
-            comments: commentsWithUserInfo
+            comments: commentsWithUserInfo,
+            originalPost: originalPostInfo // Thêm thông tin bài gốc
         };
     });
-    res.json(postsWithUserInfo);
+    res.json(postsWithFullInfo);
+});
+
+// Endpoint để react với một bài viết
+app.post('/api/posts/:id/react', (req, res) => {
+    const postId = parseInt(req.params.id, 10);
+    const { userId, reactionType } = req.body; // reactionType: 'like', 'love', etc.
+
+    const post = posts.find(p => p.id === postId);
+    if (!post) {
+        return res.status(404).json({ success: false, message: 'Bài viết không tồn tại.' });
+    }
+
+    const userHasReacted = post.reactions.users[userId];
+    const oldReaction = userHasReacted;
+
+    // Nếu người dùng đã react trước đó
+    if (userHasReacted) {
+        // Giảm đếm của reaction cũ
+        if (post.reactions[oldReaction] > 0) {
+            post.reactions[oldReaction]--;
+        }
+        // Nếu reaction mới trùng với reaction cũ -> người dùng đang unlike
+        if (reactionType === oldReaction) {
+            delete post.reactions.users[userId];
+        }
+        // Nếu reaction mới khác reaction cũ -> người dùng đổi reaction
+        else {
+            post.reactions.users[userId] = reactionType;
+            post.reactions[reactionType]++;
+        }
+    }
+    // Nếu người dùng chưa react
+    else {
+        post.reactions[reactionType]++;
+        post.reactions.users[userId] = reactionType;
+    }
+
+    res.json({ success: true, reactions: post.reactions });
+});
+
+// Endpoint để chia sẻ một bài viết
+app.post('/api/posts/:id/share', (req, res) => {
+    const originalPostId = parseInt(req.params.id, 10);
+    const { userId } = req.body; // Người chia sẻ
+
+    const originalPost = posts.find(p => p.id === originalPostId);
+    if (!originalPost) {
+        return res.status(404).json({ success: false, message: 'Bài viết gốc không tồn tại.' });
+    }
+
+    // Tạo bài viết chia sẻ mới
+    const newPost = {
+        id: posts.length + 1, // ID mới
+        userId: userId,
+        originalPostId: originalPostId,
+        content: '', // Người dùng có thể thêm content khi share, tạm để rỗng
+        comments: [],
+        reactions: {
+            like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0,
+            users: {}
+        }
+    };
+
+    posts.push(newPost);
+
+    res.json({ success: true, message: 'Chia sẻ thành công.', newPost: newPost });
+});
+
+
+// Endpoint lấy thông tin trang cá nhân
+app.get('/api/profile/:id', (req, res) => {
+    const userId = parseInt(req.params.id, 10);
+    const user = users.find(u => u.id === userId);
+
+    if (!user) {
+        return res.status(404).json({ success: false, message: 'Người dùng không tồn tại.' });
+    }
+
+    // Hàm helper để thêm thông tin đầy đủ cho một bài post
+    const enrichPost = (post) => {
+        const user = users.find(u => u.id === post.userId);
+        const commentsWithUserInfo = post.comments.map(comment => {
+            const commentUser = users.find(u => u.id === comment.userId);
+            return { ...comment, displayName: commentUser?.displayName || 'Unknown User', avatar: commentUser?.avatar || '' };
+        });
+
+        let originalPostInfo = null;
+        if (post.originalPostId) {
+            const originalPost = posts.find(p => p.id === post.originalPostId);
+            if (originalPost) {
+                const originalPostUser = users.find(u => u.id === originalPost.userId);
+                originalPostInfo = {
+                    ...originalPost,
+                    displayName: originalPostUser?.displayName || 'Unknown User',
+                    avatar: originalPostUser?.avatar || ''
+                };
+            }
+        }
+
+        return {
+            ...post,
+            displayName: user?.displayName || 'Unknown User',
+            avatar: user?.avatar || '',
+            comments: commentsWithUserInfo,
+            originalPost: originalPostInfo
+        };
+    };
+
+    // Lấy các bài đăng của người dùng và sắp xếp
+    const userPosts = posts.filter(p => p.userId === userId)
+                           .sort((a, b) => b.id - a.id)
+                           .map(enrichPost);
+
+    // Lấy các bài đã thích của người dùng bằng cách lọc từ tất cả các bài đăng
+    const likedPosts = posts.filter(p => p.reactions.users[userId])
+                            .sort((a, b) => b.id - a.id)
+                            .map(enrichPost);
+
+
+    res.json({
+        success: true,
+        profile: {
+            id: user.id,
+            displayName: user.displayName,
+            avatar: user.avatar
+        },
+        posts: userPosts,
+        likedPosts: likedPosts
+    });
 });
 
 // Endpoint đăng xuất (giả lập)
@@ -96,6 +261,11 @@ app.get('/login', (req, res) => {
 // Serve trang chính
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
+});
+
+// Serve trang cá nhân
+app.get('/profile', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'profile.html'));
 });
 
 // Khởi động server

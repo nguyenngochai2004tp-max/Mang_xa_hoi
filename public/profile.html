@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang cá nhân</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Mạng xã hội Your Name</h1>
+            <div class="user-info">
+                <span id="current-user-name"></span>
+                <img id="current-user-avatar" src="" alt="Avatar" class="avatar-small">
+                <button id="logout-btn">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="profile-header" class="card">
+            <!-- Thông tin profile sẽ được chèn vào đây bằng JS -->
+        </section>
+
+        <section id="profile-content">
+            <h2>Bài viết</h2>
+            <div id="user-posts-container">
+                <!-- Các bài viết của người dùng sẽ được chèn vào đây -->
+            </div>
+
+            <h2>Đã thích</h2>
+            <div id="liked-posts-container">
+                <!-- Các bài viết đã thích sẽ được chèn vào đây -->
+            </div>
+        </section>
+    </main>
+
+    <script src="utils.js"></script>
+    <script src="profile.js"></script>
+</body>
+</html>
