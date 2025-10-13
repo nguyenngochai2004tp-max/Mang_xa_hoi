@@ -317,3 +317,62 @@ button:hover {
 .comment-content strong {
     color: #ff8a65;
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-layout {
+        flex-direction: column;
+        padding-top: 70px; /* Adjust for a potentially smaller header */
+    }
+
+    .user-panel {
+        flex: 0 0 auto; /* Allow the panel to resize */
+        position: static; /* Remove sticky positioning */
+        margin-bottom: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .main-header {
+        padding: 10px 15px;
+    }
+
+    .header-content h1 {
+        font-size: 1.5em;
+    }
+
+    .login-box {
+        padding: 20px;
+        max-width: 90%;
+    }
+
+    .post-header img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .comment img {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-content h1 {
+        font-size: 1.2em;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 1em;
+    }
+
+    .login-box h1 {
+        font-size: 2em;
+    }
+
+    .user-profile img {
+        width: 80px;
+        height: 80px;
+    }
+}
