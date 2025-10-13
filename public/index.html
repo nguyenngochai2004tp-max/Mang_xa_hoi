@@ -9,7 +9,11 @@
 <body>
     <header class="main-header">
         <div class="header-content">
-            <h1>MOMO_CARO</h1>
+            <a href="/" class="home-link"><h1>MOMO_CARO</h1></a>
+            <form action="/search" method="GET" class="search-form">
+                <input type="search" name="q" placeholder="Tìm kiếm...">
+                <button type="submit">Tìm</button>
+            </form>
         </div>
     </header>
     <div class="main-layout">
@@ -20,6 +24,14 @@
 
         <!-- Cột giữa: Dòng thời gian/Bài đăng -->
         <main class="timeline" id="timeline">
+            <div class="create-post-card card">
+                <h3>Tạo bài viết</h3>
+                <form id="create-post-form">
+                    <textarea id="post-content" placeholder="Bạn đang nghĩ gì?" required></textarea>
+                    <input type="text" id="post-image-url" placeholder="URL hình ảnh (tùy chọn)">
+                    <button type="submit">Đăng</button>
+                </form>
+            </div>
             <!-- Các bài đăng sẽ được chèn vào đây bằng JS -->
         </main>
     </div>

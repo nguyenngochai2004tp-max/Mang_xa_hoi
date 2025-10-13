@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa trang cá nhân</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container login-container">
+        <div class="login-box">
+            <h1>Chỉnh sửa trang cá nhân</h1>
+            <form id="edit-profile-form">
+                <div class="input-group">
+                    <label for="displayName">Tên hiển thị</label>
+                    <input type="text" id="displayName" name="displayName" required>
+                </div>
+                <div class="input-group">
+                    <label for="avatar">URL ảnh đại diện</label>
+                    <input type="text" id="avatar" name="avatar" required>
+                </div>
+                <button type="submit">Lưu thay đổi</button>
+                <p id="response-message" class="response-message"></p>
+                <p class="login-link">
+                    <a href="/profile">Hủy</a>
+                </p>
+            </form>
+        </div>
+    </div>
+    <script src="edit-profile.js"></script>
+</body>
+</html>

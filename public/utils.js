@@ -46,18 +46,33 @@ function renderPosts(posts, container, currentUser) {
             `;
         } else {
             postContentHTML = `
-                <div class="post-content">
+        <div class="post-content" id="post-content-${post.id}">
                     <p>${post.content}</p>
                     ${post.imageUrl ? `<img src="${post.imageUrl}" alt="Hình ảnh bài đăng" class="post-image">` : ''}
                 </div>
             `;
         }
 
+// Add edit/delete dropdown if the current user is the author
+let postMenuHTML = '';
+if (currentUser && post.userId === currentUser.id) {
+    postMenuHTML = `
+        <div class="post-menu">
+            <button class="menu-btn">...</button>
+            <div class="menu-content">
+                <a href="#" class="edit-post-btn">Chỉnh sửa</a>
+                <a href="#" class="delete-post-btn">Xóa</a>
+            </div>
+        </div>
+    `;
+}
+
         postElement.innerHTML = `
             <div class="post-header" data-user-id="${post.userId}" style="cursor: pointer;">
                 <img src="${post.avatar}" alt="Avatar">
                 <span class="author-name">${post.displayName}</span>
                  ${post.originalPost ? 'đã chia sẻ một bài viết' : ''}
+        ${postMenuHTML}
             </div>
             ${postContentHTML}
             <div class="post-actions">
@@ -78,6 +93,10 @@ function renderPosts(posts, container, currentUser) {
             <div class="post-comments">
                 <h4>Bình luận</h4>
                 ${commentsHtml}
+                <form class="comment-form">
+                    <input type="text" class="comment-input" placeholder="Viết bình luận..." required>
+                    <button type="submit">Gửi</button>
+                </form>
             </div>
         `;
         container.appendChild(postElement);
@@ -88,7 +107,11 @@ function renderPosts(posts, container, currentUser) {
 
     // Gắn sự kiện click cho tất cả các post-header sau khi đã render
     container.querySelectorAll('.post-header').forEach(header => {
-        header.addEventListener('click', () => {
+        header.addEventListener('click', (e) => {
+            // Ensure clicking the menu doesn't navigate
+            if (e.target.closest('.post-menu')) {
+                return;
+            }
             const userId = header.getAttribute('data-user-id');
             if (userId) {
                 window.location.href = `/profile?id=${userId}`;
@@ -97,8 +120,127 @@ function renderPosts(posts, container, currentUser) {
     });
 }
 
+// Hàm để chỉnh sửa post
+function enablePostEditing(postElement, post, currentUser) {
+    const contentDiv = document.getElementById(`post-content-${post.id}`);
+    const currentContent = contentDiv.querySelector('p').textContent;
+    const postImage = contentDiv.querySelector('.post-image');
+
+    contentDiv.innerHTML = `
+        <textarea class="edit-textarea">${currentContent}</textarea>
+        <button class="save-edit-btn">Lưu</button>
+        <button class="cancel-edit-btn">Hủy</button>
+    `;
+
+    contentDiv.querySelector('.save-edit-btn').addEventListener('click', async () => {
+        const newContent = contentDiv.querySelector('.edit-textarea').value;
+        try {
+            const response = await fetch(`/api/posts/${post.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: newContent })
+            });
+            const result = await response.json();
+            if (result.success) {
+                // Restore original content view
+                contentDiv.innerHTML = `<p>${result.post.content}</p>`;
+                if (postImage) {
+                    contentDiv.appendChild(postImage); // Re-append the image if it existed
+                }
+            } else {
+                alert(`Lỗi: ${result.message}`);
+            }
+        } catch (error) {
+            alert('Không thể lưu thay đổi.');
+        }
+    });
+
+    contentDiv.querySelector('.cancel-edit-btn').addEventListener('click', () => {
+         // Restore original content view
+        contentDiv.innerHTML = `<p>${currentContent}</p>`;
+        if (postImage) {
+            contentDiv.appendChild(postImage);
+        }
+    });
+}
+
+// Hàm để xóa post
+async function deletePost(postId, postElement) {
+    if (confirm('Bạn có chắc chắn muốn xóa bài viết này không?')) {
+        try {
+            const response = await fetch(`/api/posts/${postId}`, { method: 'DELETE' });
+            const result = await response.json();
+            if (result.success) {
+                postElement.remove(); // Remove the post from the DOM
+            } else {
+                alert(`Lỗi: ${result.message}`);
+            }
+        } catch (error) {
+            alert('Không thể xóa bài viết.');
+        }
+    }
+}
+
+
 // Hàm để gắn các sự kiện vào một post element
 function attachPostEventListeners(postElement, post, currentUser) {
+    // --- Edit/Delete Logic ---
+    const editBtn = postElement.querySelector('.edit-post-btn');
+    const deleteBtn = postElement.querySelector('.delete-post-btn');
+    const menuBtn = postElement.querySelector('.menu-btn');
+    const menuContent = postElement.querySelector('.menu-content');
+
+    if (menuBtn) {
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent the header click event
+            menuContent.classList.toggle('show');
+        });
+    }
+
+    if (editBtn) {
+        editBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            menuContent.classList.remove('show');
+            enablePostEditing(postElement, post, currentUser);
+        });
+    }
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            deletePost(post.id, postElement);
+        });
+    }
+
+    // --- Comment Form Logic ---
+    const commentForm = postElement.querySelector('.comment-form');
+    commentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const commentInput = commentForm.querySelector('.comment-input');
+        const content = commentInput.value;
+
+        if (!content) return;
+
+        try {
+            const response = await fetch(`/api/posts/${post.id}/comment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: currentUser.id, content })
+            });
+            const result = await response.json();
+            if (result.success) {
+                // simple reload to see the new comment
+                window.location.reload();
+            } else {
+                alert(`Lỗi: ${result.message}`);
+            }
+        } catch (error) {
+            alert('Không thể gửi bình luận.');
+        }
+    });
+
+
     // ----- LOGIC CHO REACTIONS -----
     const likeBtn = postElement.querySelector('.like-btn');
     const reactionIcons = postElement.querySelectorAll('.reaction-icon');

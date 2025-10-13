@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="user-profile">
                 <img src="${currentUser.avatar}" alt="Avatar">
                 <h2>${currentUser.displayName}</h2>
+                <a href="/friend-requests" class="friend-requests-link">Lời mời kết bạn</a>
                 <button id="logout-btn" class="logout-btn">Đăng xuất</button>
             </div>
         `;
@@ -53,4 +54,32 @@ document.addEventListener('DOMContentLoaded', () => {
     // Chạy các hàm khởi tạo
     displayUserInfo();
     fetchAndDisplayPosts();
+
+    // --- Handle Create Post ---
+    const createPostForm = document.getElementById('create-post-form');
+    createPostForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = document.getElementById('post-content').value;
+        const imageUrl = document.getElementById('post-image-url').value;
+
+        if (!content) return;
+
+        try {
+            const response = await fetch('/api/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: currentUser.id, content, imageUrl })
+            });
+            const result = await response.json();
+            if (result.success) {
+                // Refresh the posts list
+                fetchAndDisplayPosts();
+                createPostForm.reset(); // Clear the form
+            } else {
+                alert(`Lỗi: ${result.message}`);
+            }
+        } catch (error) {
+            alert('Không thể tạo bài viết.');
+        }
+    });
 });
