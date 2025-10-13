@@ -7,20 +7,21 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1>Mạng xã hội Your Name</h1>
-            <div class="user-info">
-                <span id="current-user-name"></span>
-                <img id="current-user-avatar" src="" alt="Avatar" class="avatar-small">
-                <button id="logout-btn">Đăng xuất</button>
-            </div>
+    <header class="main-header">
+        <div class="header-content">
+            <h1>MOMO_CARO</h1>
+            <form action="/search" method="GET" class="search-form">
+                <input type="search" name="q" placeholder="Tìm kiếm bạn bè...">
+                <button type="submit">Tìm</button>
+            </form>
+            <a href="/friends" class="header-link">Bạn bè</a>
         </div>
     </header>
 
     <main class="container">
         <section id="profile-header" class="card">
             <!-- Thông tin profile sẽ được chèn vào đây bằng JS -->
+            <div id="friend-action-container"></div>
         </section>
 
         <section id="profile-content">
@@ -38,5 +39,25 @@
 
     <script src="utils.js"></script>
     <script src="profile.js"></script>
+
+    <!-- Modal for Editing Profile -->
+    <div id="edit-profile-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Chỉnh sửa thông tin</h2>
+            <form id="edit-profile-form">
+                <div class="input-group">
+                    <label for="edit-displayName">Tên hiển thị</label>
+                    <input type="text" id="edit-displayName" name="displayName" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-avatar">URL ảnh đại diện</label>
+                    <input type="text" id="edit-avatar" name="avatar">
+                </div>
+                <button type="submit">Lưu thay đổi</button>
+                <p id="edit-error-message" class="error-message"></p>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

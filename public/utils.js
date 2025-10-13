@@ -4,16 +4,25 @@ const getReactionColor = (reaction) => ({ like: '#0866ff', love: '#E0245E', haha
 
 // Hàm chính để render danh sách bài đăng
 function renderPosts(posts, container, currentUser) {
-    container.innerHTML = ''; // Xóa nội dung cũ
+    // Xóa các bài post cũ, giữ lại form tạo bài post nếu có
+    const createPostForm = container.querySelector('.create-post-card');
+    container.innerHTML = '';
+    if (createPostForm) {
+        container.appendChild(createPostForm);
+    }
+
 
     if (!posts || posts.length === 0) {
-        container.innerHTML = '<p>Không có bài viết nào để hiển thị.</p>';
+        const noPostsEl = document.createElement('p');
+        noPostsEl.textContent = 'Không có bài viết nào để hiển thị.';
+        container.appendChild(noPostsEl);
         return;
     }
 
     posts.forEach(post => {
         const postElement = document.createElement('div');
-        postElement.className = 'post';
+        postElement.className = 'post card'; // Thêm class card
+        postElement.dataset.postId = post.id;
 
         // Tạo HTML cho các bình luận
         let commentsHtml = '';
@@ -53,11 +62,25 @@ function renderPosts(posts, container, currentUser) {
             `;
         }
 
+        // Dropdown menu cho edit/delete
+        const optionsMenu = (post.userId === currentUser.id && !post.originalPost) ? `
+            <div class="post-menu">
+                <button class="post-menu-btn">...</button>
+                <div class="post-menu-dropdown">
+                    <button class="edit-btn">Chỉnh sửa</button>
+                    <button class="delete-btn">Xóa</button>
+                </div>
+            </div>
+        ` : '';
+
         postElement.innerHTML = `
-            <div class="post-header" data-user-id="${post.userId}" style="cursor: pointer;">
-                <img src="${post.avatar}" alt="Avatar">
-                <span class="author-name">${post.displayName}</span>
-                 ${post.originalPost ? 'đã chia sẻ một bài viết' : ''}
+            <div class="post-header">
+                 <div class="post-header-info" data-user-id="${post.userId}" style="cursor: pointer;">
+                    <img src="${post.avatar}" alt="Avatar">
+                    <span class="author-name">${post.displayName}</span>
+                    ${post.originalPost ? 'đã chia sẻ một bài viết' : ''}
+                 </div>
+                 ${optionsMenu}
             </div>
             ${postContentHTML}
             <div class="post-actions">
@@ -66,10 +89,6 @@ function renderPosts(posts, container, currentUser) {
                     <div class="reactions-panel">
                         <img class="reaction-icon" data-reaction="like" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca743d4a.jpg" alt="Thích">
                         <img class="reaction-icon" data-reaction="love" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca7a1ca4.png" alt="Yêu thích">
-                        <img class="reaction-icon" data-reaction="haha" src=https://i.pinimg.com/736x/60/93/6e/60936edb3698429c00f830f4e35a0cbd.jpg" alt="Haha">
-                        <img class="reaction-icon" data-reaction="wow" src="https://png.pngtree.com/png-clipart/20190516/original/pngtree-facebook-wow-icon-png-image_3584866.jpg" alt="Wow">
-                        <img class="reaction-icon" data-reaction="sad" src="https://emojiisland.com/cdn/shop/products/Sad_Face_Emoji_large.png?v=1571606037" alt="Buồn">
-                        <img class="reaction-icon" data-reaction="angry" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fpngtree.com%2Ffree-png-vectors%2Fangry-icon&psig=AOvVaw3b2Ow1ax131fd3RAp-EGVT&ust=1760459991193000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCNiFvNXOoZADFQAAAAAdAAAAABAE" alt="Phẫn nộ">
                     </div>
                 </div>
                 <div class="reactions-summary"></div>
@@ -77,7 +96,11 @@ function renderPosts(posts, container, currentUser) {
             </div>
             <div class="post-comments">
                 <h4>Bình luận</h4>
-                ${commentsHtml}
+                <div class="comments-list">${commentsHtml}</div>
+                <form class="comment-form">
+                    <input type="text" name="comment" placeholder="Viết bình luận..." required>
+                    <button type="submit">Gửi</button>
+                </form>
             </div>
         `;
         container.appendChild(postElement);
@@ -85,20 +108,20 @@ function renderPosts(posts, container, currentUser) {
         // --- Gắn sự kiện ---
         attachPostEventListeners(postElement, post, currentUser);
     });
+}
 
-    // Gắn sự kiện click cho tất cả các post-header sau khi đã render
-    container.querySelectorAll('.post-header').forEach(header => {
-        header.addEventListener('click', () => {
-            const userId = header.getAttribute('data-user-id');
+
+// Hàm để gắn các sự kiện vào một post element
+function attachPostEventListeners(postElement, post, currentUser) {
+    const postHeaderInfo = postElement.querySelector('.post-header-info');
+    if (postHeaderInfo) {
+        postHeaderInfo.addEventListener('click', () => {
+            const userId = postHeaderInfo.getAttribute('data-user-id');
             if (userId) {
                 window.location.href = `/profile?id=${userId}`;
             }
         });
-    });
-}
-
-// Hàm để gắn các sự kiện vào một post element
-function attachPostEventListeners(postElement, post, currentUser) {
+    }
     // ----- LOGIC CHO REACTIONS -----
     const likeBtn = postElement.querySelector('.like-btn');
     const reactionIcons = postElement.querySelectorAll('.reaction-icon');
@@ -112,7 +135,7 @@ function attachPostEventListeners(postElement, post, currentUser) {
         for (const type in currentReactions) {
             if (typeof currentReactions[type] === 'number' && currentReactions[type] > 0) {
                 totalReactions += currentReactions[type];
-                summaryHTML += `<img src="https://i.imgur.com/${getIconId(type)}.png" alt="${type}">`;
+                // summaryHTML += `<img src="https://i.imgur.com/${getIconId(type)}.png" alt="${type}">`;
             }
         }
         summaryEl.innerHTML = `${summaryHTML} ${totalReactions > 0 ? totalReactions : ''}`;
@@ -162,23 +185,176 @@ function attachPostEventListeners(postElement, post, currentUser) {
         shareBtn.style.opacity = '0.6';
     } else {
         shareBtn.addEventListener('click', async () => {
+            if (confirm('Bạn có muốn chia sẻ bài viết này?')) {
+                try {
+                    const response = await fetch(`/api/posts/${post.id}/share`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userId: currentUser.id })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('Chia sẻ thành công!');
+                        if (window.location.pathname === '/') {
+                            window.location.reload();
+                        }
+                    } else {
+                        alert(`Lỗi: ${result.message}`);
+                    }
+                } catch (error) {
+                    console.error('Lỗi khi chia sẻ:', error);
+                    alert('Đã xảy ra lỗi khi chia sẻ.');
+                }
+            }
+        });
+    }
+
+    // ----- LOGIC CHO EDIT/DELETE -----
+    const editBtn = postElement.querySelector('.edit-btn');
+    const deleteBtn = postElement.querySelector('.delete-btn');
+
+    if (editBtn) {
+        editBtn.addEventListener('click', () => showEditPostModal(post, postElement));
+    }
+
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', async () => {
+            if (confirm('Bạn có chắc chắn muốn xóa bài viết này?')) {
+                try {
+                    const response = await fetch(`/api/posts/${post.id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        postElement.remove();
+                    } else {
+                        alert('Lỗi: Không thể xóa bài viết.');
+                    }
+                } catch (error) {
+                    alert('Lỗi kết nối khi xóa bài viết.');
+                }
+            }
+        });
+    }
+
+    // ----- LOGIC CHO COMMENT -----
+    const commentForm = postElement.querySelector('.comment-form');
+    if (commentForm) {
+        commentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const commentContent = e.target.comment.value;
+            if (!commentContent.trim()) return;
+
             try {
-                const response = await fetch(`/api/posts/${post.id}/share`, {
+                const response = await fetch(`/api/posts/${post.id}/comment`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: currentUser.id })
+                    body: JSON.stringify({ userId: currentUser.id, content: commentContent })
                 });
                 const result = await response.json();
                 if (result.success) {
-                    alert('Chia sẻ thành công!');
-                    window.location.reload();
+                    // Thêm bình luận mới vào DOM
+                    const commentsList = postElement.querySelector('.comments-list');
+                    const newCommentEl = document.createElement('div');
+                    newCommentEl.className = 'comment';
+                    newCommentEl.innerHTML = `
+                        <img src="${result.comment.avatar}" alt="Avatar">
+                        <div class="comment-content">
+                            <strong>${result.comment.displayName}</strong>
+                            <p>${result.comment.content}</p>
+                        </div>
+                    `;
+                    commentsList.appendChild(newCommentEl);
+                    e.target.comment.value = ''; // Xóa input
                 } else {
                     alert(`Lỗi: ${result.message}`);
                 }
             } catch (error) {
-                console.error('Lỗi khi chia sẻ:', error);
-                alert('Đã xảy ra lỗi khi chia sẻ.');
+                alert('Lỗi kết nối khi gửi bình luận.');
             }
         });
     }
+}
+
+// --- MODAL CHO CHỈNH SỬA BÀI VIẾT ---
+
+function ensureEditModalExists() {
+    if (document.getElementById('edit-post-modal')) return;
+
+    const modalHTML = `
+    <div id="edit-post-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Chỉnh sửa bài viết</h2>
+            <form id="edit-post-form">
+                <textarea name="content" required></textarea>
+                <input type="text" name="imageUrl" placeholder="URL hình ảnh (tùy chọn)">
+                <input type="hidden" name="postId">
+                <button type="submit">Lưu thay đổi</button>
+                <p id="edit-post-error-message" class="error-message"></p>
+            </form>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    const modal = document.getElementById('edit-post-modal');
+    const closeBtn = modal.querySelector('.close-btn');
+    closeBtn.onclick = () => modal.style.display = 'none';
+    window.addEventListener('click', (event) => {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+function showEditPostModal(post, postElement) {
+    ensureEditModalExists();
+
+    const modal = document.getElementById('edit-post-modal');
+    const form = document.getElementById('edit-post-form');
+
+    form.content.value = post.content;
+    form.imageUrl.value = post.imageUrl || '';
+    form.postId.value = post.id;
+
+    modal.style.display = 'block';
+
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const updatedContent = form.content.value;
+        const updatedImageUrl = form.imageUrl.value;
+        const errorMessage = document.getElementById('edit-post-error-message');
+        errorMessage.textContent = '';
+
+        try {
+            const response = await fetch(`/api/posts/${post.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: updatedContent, imageUrl: updatedImageUrl })
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                // Cập nhật DOM trực tiếp
+                const postContentP = postElement.querySelector('.post-content p');
+                if (postContentP) postContentP.textContent = result.post.content;
+
+                let postImage = postElement.querySelector('.post-image');
+                if (result.post.imageUrl) {
+                    if (postImage) {
+                        postImage.src = result.post.imageUrl;
+                    } else {
+                        const newImg = document.createElement('img');
+                        newImg.src = result.post.imageUrl;
+                        newImg.className = 'post-image';
+                        postElement.querySelector('.post-content').appendChild(newImg);
+                    }
+                } else if (postImage) {
+                    postImage.remove();
+                }
+                modal.style.display = 'none';
+            } else {
+                errorMessage.textContent = result.message;
+            }
+        } catch (error) {
+            errorMessage.textContent = 'Lỗi kết nối máy chủ.';
+        }
+    };
 }

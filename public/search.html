@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - Social Mạng</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <h1>MOMO_CARO</h1>
+            <form action="/search" method="GET" class="search-form">
+                <input type="search" name="q" placeholder="Tìm kiếm bạn bè...">
+                <button type="submit">Tìm</button>
+            </form>
+            <a href="/friends" class="header-link">Bạn bè</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="search-results" class="card">
+            <h2>Kết quả tìm kiếm cho "<span id="search-query"></span>"</h2>
+            <div id="results-container">
+                <!-- Kết quả tìm kiếm sẽ được chèn vào đây -->
+            </div>
+        </section>
+    </main>
+
+    <script src="search.js"></script>
+</body>
+</html>

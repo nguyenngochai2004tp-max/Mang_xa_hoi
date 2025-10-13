@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bạn bè - Social Mạng</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <h1>MOMO_CARO</h1>
+            <form action="/search" method="GET" class="search-form">
+                <input type="search" name="q" placeholder="Tìm kiếm bạn bè...">
+                <button type="submit">Tìm</button>
+            </form>
+            <a href="/friends" class="header-link">Bạn bè</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="friends-list" class="card">
+            <h2>Danh sách bạn bè</h2>
+            <div id="friends-container">
+                <!-- Danh sách bạn bè sẽ được chèn vào đây -->
+            </div>
+        </section>
+    </main>
+
+    <script src="friends.js"></script>
+</body>
+</html>
