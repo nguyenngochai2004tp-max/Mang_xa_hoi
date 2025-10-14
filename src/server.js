@@ -13,7 +13,7 @@ const users = [
         password: 'password1',
         displayName: 'Mitsuha Miyamizu',
         avatar: 'https://i.pinimg.com/236x/64/20/fc/6420fceebd11e2663402a8d6b1404ed2.jpg',
-        friends: [2],
+        friends: [2, 3, 4],
         friendRequests: [],
         notifications: []
     },
@@ -23,7 +23,37 @@ const users = [
         password: 'password2',
         displayName: 'Taki Tachibana',
         avatar: 'https://i.pinimg.com/736x/46/a6/dd/46a6dd3f57ea129eafb6b6099767f3e5.jpg',
+        friends: [1, 5],
+        friendRequests: [4],
+        notifications: []
+    },
+    {
+        id: 3,
+        username: 'user3',
+        password: 'password3',
+        displayName: 'Okudera Miki',
+        avatar: 'https://mywaifulist.moe/storage/waifus/2196/a8a704988c83c3165b4c50215a4a9f8f3c121118b32990a4270f2f796a5789f2_thumb.jpg',
         friends: [1],
+        friendRequests: [],
+        notifications: []
+    },
+    {
+        id: 4,
+        username: 'user4',
+        password: 'password4',
+        displayName: 'Fujii Tsukasa',
+        avatar: 'https://pbs.twimg.com/profile_images/1285220023245418496/N4a8j32p_400x400.jpg',
+        friends: [1],
+        friendRequests: [],
+        notifications: []
+    },
+    {
+        id: 5,
+        username: 'user5',
+        password: 'password5',
+        displayName: 'Natori Sayaka',
+        avatar: 'https://cdn.anisearch.com/images/character/screen/61/61793/full/400619.jpg',
+        friends: [2],
         friendRequests: [],
         notifications: []
     }
@@ -52,16 +82,12 @@ const posts = [
         content: 'Tìm kiếm một điều gì đó, một người nào đó... thật khó!',
         imageUrl: 'https://cdn2.tuoitre.vn/zoom/700_438/471584752817336320/data/teen360/news/2019/07/24/56092/1563939301_bg_01_koj10595.jpg',
         comments: [
-            { userId: 1, content: 'Cậu đang tìm ai vậy?' }
+            { userId: 1, content: 'Cậu đang tìm ai vậy?' },
+            { userId: 3, content: 'Hãy tiếp tục tìm kiếm nhé!' }
         ],
         reactions: {
-            like: 1,
-            love: 0,
-            haha: 0,
-            wow: 0,
-            sad: 1,
-            angry: 0,
-            users: { '1': 'like', '2': 'sad' } // Key is userId, value is reaction
+            like: 2, love: 0, haha: 0, wow: 0, sad: 1, angry: 0,
+            users: { '1': 'like', '2': 'sad', '3': 'like' }
         }
     },
     {
@@ -73,14 +99,41 @@ const posts = [
             { userId: 2, content: 'Thật đẹp!' }
         ],
         reactions: {
-            like: 0,
-            love: 1,
-            haha: 0,
-            wow: 1,
-            sad: 0,
-            angry: 0,
+            like: 0, love: 1, haha: 0, wow: 1, sad: 0, angry: 0,
             users: { '2': 'love', '1': 'wow' }
         }
+    },
+    {
+        id: 3,
+        userId: 3,
+        content: 'Một ngày làm việc thật hiệu quả tại quán cafe. Mọi người có gợi ý quán nào có view đẹp không?',
+        imageUrl: null,
+        comments: [
+            { userId: 1, content: 'Quán cafe XYZ trên tầng thượng có view đẹp lắm đó!' }
+        ],
+        reactions: {
+            like: 1, love: 0, haha: 0, wow: 0, sad: 0, angry: 0,
+            users: { '1': 'like' }
+        }
+    },
+    {
+        id: 4,
+        userId: 4,
+        content: 'Cuối tuần đi chơi bóng rổ thôi nào!',
+        imageUrl: 'https://i.ytimg.com/vi/WnzmwH2t_gM/maxresdefault.jpg',
+        comments: [],
+        reactions: {
+            like: 1, love: 0, haha: 0, wow: 0, sad: 0, angry: 0,
+            users: { '2': 'like' }
+        }
+    },
+    {
+        id: 5,
+        userId: 1,
+        originalPostId: 4, // Bài share
+        content: 'Bạn này chơi bóng rổ hay quá!',
+        comments: [],
+        reactions: { like: 1, love: 0, haha: 0, wow: 0, sad: 0, angry: 0, users: { '3': 'like' } }
     }
 ];
 
@@ -176,8 +229,14 @@ app.get('/api/posts', (req, res) => {
         return res.status(403).json({ success: false, message: 'Người dùng không hợp lệ.' });
     }
 
-    // Sắp xếp bài đăng theo thứ tự mới nhất (già lập ID lớn hơn là mới hơn)
-    const sortedPosts = posts.sort((a, b) => b.id - a.id);
+    // Lọc bài viết: chỉ lấy của currentUser và bạn bè của họ
+    const friendIds = currentUser.friends || [];
+    const allowedUserIds = [currentUserId, ...friendIds];
+
+    const filteredPosts = posts.filter(post => allowedUserIds.includes(post.userId));
+
+    // Sắp xếp bài đăng theo thứ tự mới nhất (giả lập ID lớn hơn là mới hơn)
+    const sortedPosts = filteredPosts.sort((a, b) => b.id - a.id);
 
     // Thêm thông tin người đăng và thông tin bài gốc (nếu là share)
     const postsWithFullInfo = sortedPosts.map(post => {

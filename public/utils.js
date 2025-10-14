@@ -1,6 +1,7 @@
 // Hàm helper để lấy ID ảnh và màu
 const getIconId = (reaction) => ({ like: '2zQf2Qp', love: 'G4xOD10', haha: 'P8s7x6I', wow: 'n2x49EY', sad: '5zT0Z8N', angry: '1h1sJg8' }[reaction]);
 const getReactionColor = (reaction) => ({ like: '#0866ff', love: '#E0245E', haha: '#F7B125', wow: '#F7B125', sad: '#F7B125', angry: '#E0245E' }[reaction]);
+const getReactionEmoji = (reaction) => ({ like: '👍', love: '❤️', haha: '😂', wow: '😮', sad: '😢', angry: '😡' }[reaction]);
 
 // Hàm chính để render danh sách bài đăng
 function renderPosts(posts, container, currentUser) {
@@ -87,8 +88,12 @@ function renderPosts(posts, container, currentUser) {
                 <div class="like-btn">
                     <span>Thích</span>
                     <div class="reactions-panel">
-                        <img class="reaction-icon" data-reaction="like" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca743d4a.jpg" alt="Thích">
-                        <img class="reaction-icon" data-reaction="love" src="https://png.pngtree.com/element_our/sm/20180626/sm_5b321ca7a1ca4.png" alt="Yêu thích">
+                        <span class="reaction-icon" data-reaction="like">👍</span>
+                        <span class="reaction-icon" data-reaction="love">❤️</span>
+                        <span class="reaction-icon" data-reaction="haha">😂</span>
+                        <span class="reaction-icon" data-reaction="wow">😮</span>
+                        <span class="reaction-icon" data-reaction="sad">😢</span>
+                        <span class="reaction-icon" data-reaction="angry">😡</span>
                     </div>
                 </div>
                 <div class="reactions-summary"></div>
@@ -135,7 +140,7 @@ function attachPostEventListeners(postElement, post, currentUser) {
         for (const type in currentReactions) {
             if (typeof currentReactions[type] === 'number' && currentReactions[type] > 0) {
                 totalReactions += currentReactions[type];
-                // summaryHTML += `<img src="https://i.imgur.com/${getIconId(type)}.png" alt="${type}">`;
+                summaryHTML += `<span class="reaction-summary-icon">${getReactionEmoji(type)}</span>`;
             }
         }
         summaryEl.innerHTML = `${summaryHTML} ${totalReactions > 0 ? totalReactions : ''}`;
@@ -152,11 +157,22 @@ function attachPostEventListeners(postElement, post, currentUser) {
     };
 
     if (post.reactions) {
+        const reactionsPanel = postElement.querySelector('.reactions-panel');
         const initialUserReaction = post.reactions.users[currentUser.id];
         updateReactionUI(post.reactions, initialUserReaction);
 
+        likeBtn.addEventListener('click', (e) => {
+            // Ngăn việc click vào nút "Thích" kích hoạt event listener của icon bên trong
+            if (e.target.classList.contains('reaction-icon')) {
+                return;
+            }
+            // Toggle visibility của reaction panel
+            reactionsPanel.classList.toggle('visible');
+        });
+
         reactionIcons.forEach(icon => {
             icon.addEventListener('click', async () => {
+                reactionsPanel.classList.remove('visible'); // Ẩn panel sau khi chọn
                 const reactionType = icon.getAttribute('data-reaction');
                 try {
                     const response = await fetch(`/api/posts/${post.id}/react`, {
