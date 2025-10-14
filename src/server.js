@@ -176,14 +176,8 @@ app.get('/api/posts', (req, res) => {
         return res.status(403).json({ success: false, message: 'Người dùng không hợp lệ.' });
     }
 
-    // Lọc bài viết: chỉ lấy của currentUser và bạn bè của họ
-    const friendIds = currentUser.friends || [];
-    const allowedUserIds = [currentUserId, ...friendIds];
-
-    const filteredPosts = posts.filter(post => allowedUserIds.includes(post.userId));
-
-    // Sắp xếp bài đăng theo thứ tự mới nhất (giả lập ID lớn hơn là mới hơn)
-    const sortedPosts = filteredPosts.sort((a, b) => b.id - a.id);
+    // Sắp xếp bài đăng theo thứ tự mới nhất (già lập ID lớn hơn là mới hơn)
+    const sortedPosts = posts.sort((a, b) => b.id - a.id);
 
     // Thêm thông tin người đăng và thông tin bài gốc (nếu là share)
     const postsWithFullInfo = sortedPosts.map(post => {
