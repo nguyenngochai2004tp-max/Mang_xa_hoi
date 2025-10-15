@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const userPanel = document.getElementById('user-panel');
+    const userInfoHeader = document.getElementById('user-info-header');
     const timeline = document.getElementById('timeline');
+    const createPostAvatar = document.querySelector('.create-post-header img');
 
     // Kiểm tra xem người dùng đã đăng nhập chưa
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
@@ -10,14 +11,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Hiển thị thông tin người dùng
-    function displayUserInfo() {
-        userPanel.innerHTML = `
-            <div class="user-profile">
-                <img src="${currentUser.avatar}" alt="Avatar">
-                <h2>${currentUser.displayName}</h2>
-                <button id="logout-btn" class="logout-btn">Đăng xuất</button>
-            </div>
+    // Cập nhật thông tin người dùng trong header
+    function updateHeaderUserInfo() {
+        userInfoHeader.innerHTML = `
+            <i class="icon-notifications"></i>
+            <i class="icon-settings"></i>
+            <span id="user-display-name">${currentUser.displayName}</span>
+            <img src="${currentUser.avatar}" alt="User Avatar" class="avatar" id="user-avatar">
+            <button id="logout-btn" style="margin-left: 15px;">Đăng xuất</button>
         `;
 
         document.getElementById('logout-btn').addEventListener('click', () => {
@@ -26,14 +27,24 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = '/login';
         });
 
-        const userProfileElement = userPanel.querySelector('.user-profile');
-        userProfileElement.style.cursor = 'pointer';
-        userProfileElement.addEventListener('click', (e) => {
-            if (e.target.id !== 'logout-btn') {
-                window.location.href = `/profile?id=${currentUser.id}`;
-            }
+        // Add click event to go to profile
+        document.getElementById('user-display-name').style.cursor = 'pointer';
+        document.getElementById('user-avatar').style.cursor = 'pointer';
+
+        document.getElementById('user-display-name').addEventListener('click', () => {
+             window.location.href = `/profile?id=${currentUser.id}`;
+        });
+         document.getElementById('user-avatar').addEventListener('click', () => {
+             window.location.href = `/profile?id=${currentUser.id}`;
         });
     }
+
+    function updateCreatePostAvatar() {
+        if(createPostAvatar) {
+            createPostAvatar.src = currentUser.avatar;
+        }
+    }
+
 
     // Lấy và hiển thị các bài đăng bằng cách sử dụng hàm renderPosts từ utils.js
     async function fetchAndDisplayPosts() {
@@ -51,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Chạy các hàm khởi tạo
-    displayUserInfo();
+    updateHeaderUserInfo();
+    updateCreatePostAvatar();
     fetchAndDisplayPosts();
 });

@@ -7,21 +7,147 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="main-header">
-        <div class="header-content">
-            <h1>MOMO_CARO</h1>
-        </div>
-    </header>
-    <div class="main-layout">
-        <!-- Cột trái: Thông tin người dùng -->
-        <aside class="user-panel" id="user-panel">
-            <!-- Thông tin người dùng sẽ được chèn vào đây bằng JS -->
+    <div class="container">
+        <!-- Left Sidebar -->
+        <aside class="left-sidebar">
+            <div class="logo">
+                Connected
+            </div>
+            <nav class="menu">
+                <a href="#" class="menu-item active"><i class="icon-home"></i> Home</a>
+                <a href="#" class="menu-item"><i class="icon-profile"></i> Profile</a>
+                <div class="menu-header">Favorites</div>
+                <a href="#" class="menu-item"><i class="icon-messages"></i> Messages</a>
+                <a href="#" class="menu-item"><i class="icon-friends"></i> Friends</a>
+                <a href="#" class="menu-item"><i class="icon-feed"></i> Feed</a>
+                <a href="#" class="menu-item"><i class="icon-stories"></i> Stories</a>
+                <a href="#" class="menu-item"><i class="icon-events"></i> Events</a>
+                <a href="#" class="menu-item"><i class="icon-memories"></i> Memories</a>
+                <div class="menu-header">Groups</div>
+                <a href="#" class="menu-item"><i class="icon-group"></i> Dog Lovers</a>
+                <a href="#" class="menu-item"><i class="icon-group"></i> GamerZzzz</a>
+                <a href="#" class="menu-item"><i class="icon-group"></i> Travel Girls</a>
+                <a href="#" class="menu-item"><i class="icon-group"></i> cat memez</a>
+            </nav>
         </aside>
 
-        <!-- Cột giữa: Dòng thời gian/Bài đăng -->
-        <main class="timeline" id="timeline">
-            <!-- Các bài đăng sẽ được chèn vào đây bằng JS -->
-        </main>
+        <div class="main-view">
+            <header class="main-header">
+                <div class="search-bar">
+                    <i class="icon-search"></i>
+                    <input type="text" placeholder="Type in search">
+                </div>
+                <div class="user-info" id="user-info-header">
+                    <!-- User info will be loaded here by JS -->
+                </div>
+            </header>
+
+            <div class="content-columns">
+                <!-- Main Content -->
+                <main class="main-content">
+                    <div class="create-post">
+                        <div class="create-post-header">
+                            <img src="https://via.placeholder.com/40" alt="User Avatar">
+                            <input type="text" placeholder="What's on your mind?">
+                        </div>
+                        <div class="create-post-actions">
+                            <button>
+                                <i class="icon-gallery"></i>
+                                <span>Photo/Video</span>
+                            </button>
+                            <button>
+                                <i class="icon-attachment"></i>
+                                <span>Attachment</span>
+                            </button>
+                            <button>
+                                <i class="icon-poll"></i>
+                                <span>Poll</span>
+                            </button>
+                            <button class="post-button">Post</button>
+                        </div>
+                    </div>
+                    <div class="feed" id="timeline">
+                        <!-- Posts will be loaded here -->
+                    </div>
+                </main>
+
+                <!-- Right Sidebar -->
+                <aside class="right-sidebar">
+                    <div class="card">
+                        <div class="card-header">
+                            Your upcoming events
+                        </div>
+                        <ul class="event-list">
+                            <li>
+                                <div class="event-icon"><i class="icon-bbq"></i></div>
+                                <div>
+                                    <div class="event-title">Garden BBQ</div>
+                                    <div class="event-details">Sat 16 June, Tom's Garden</div>
+                                </div>
+                            </li>
+                             <li>
+                                <div class="event-icon"><i class="icon-vote"></i></div>
+                                <div>
+                                    <div class="event-title">City Council Vote</div>
+                                    <div class="event-details">Sat 16 June, Town Hall</div>
+                                </div>
+                            </li>
+                             <li>
+                                <div class="event-icon"><i class="icon-festival"></i></div>
+                                <div>
+                                    <div class="event-title">Post-punk Festival</div>
+                                    <div class="event-details">Sat 16 June, Tom's Garden</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            Birthdays
+                        </div>
+                        <ul class="birthday-list">
+                            <li>
+                                <img src="https://via.placeholder.com/40" alt="Avatar">
+                                <div>
+                                    <div>Bob Hammond</div>
+                                    <div class="birthday-age">Turning 28 years old</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                     <div class="card">
+                        <div class="card-header">
+                           Community chats
+                        </div>
+                        <ul class="contact-list">
+                            <li>
+                                <img src="https://via.placeholder.com/40" alt="Avatar">
+                                <span>Dog Lovers</span>
+                            </li>
+                             <li>
+                                <img src="https://via.placeholder.com/40" alt="Avatar">
+                                <span>Copenhagen friends</span>
+                            </li>
+                             <li>
+                                <img src="https://via.placeholder.com/40" alt="Avatar">
+                                <span>Y2K Car owners</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            Online contacts
+                        </div>
+                        <ul class="contact-list">
+                            <li>
+                                <img src="https://via.placeholder.com/40" alt="Avatar">
+                                <span>Mark Larsen</span>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
     </div>
 
     <script src="utils.js"></script>
